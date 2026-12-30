@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>소방서 회의실 사용신청</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Pretendard / Noto Sans KR) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center shadow-inner shrink-0">
+                        <i data-lucide="shield-alert" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">소방서 회의실 사용신청</h1>
+                        <p class="text-xs sm:text-sm text-slate-300" id="header-today-date">날짜 불러오는 중...</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-auto">
+                    <div id="sync-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
+                        <span id="sync-text">실시간 연결 중...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- 좌측: 예약 신청 폼 (PC: 4컬럼, 모바일: 상단) -->
+            <section class="lg:col-span-4 space-y-6">
+                <!-- 회의실 기본 정보 요약 카드 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white rounded-2xl p-3.5 border border-blue-100 shadow-sm">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            <h3 class="font-bold text-sm text-slate-800">작전회의실</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 flex items-center gap-1 mb-0.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-blue-500"></i> 수용 20명 내외
+                        </p>
+                        <p class="text-xs text-slate-500 flex items-center gap-1">
+                            <i data-lucide="monitor" class="w-3.5 h-3.5 text-blue-500"></i> 대형TV · 작전도
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-3.5 border border-red-100 shadow-sm">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                            <h3 class="font-bold text-sm text-slate-800">대회의실</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 flex items-center gap-1 mb-0.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-red-500"></i> 수용 80명 내외
+                        </p>
+                        <p class="text-xs text-slate-500 flex items-center gap-1">
+                            <i data-lucide="mic" class="w-3.5 h-3.5 text-red-500"></i> 빔프로젝터 · 마이크
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 예약 신청 폼 카드 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 px-5 py-3.5 flex items-center justify-between">
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="calendar-plus" class="w-5 h-5 text-blue-400"></i>
+                            회의실 예약 신청
+                        </h2>
+                        <span class="text-xs text-slate-300">별도 로그인 불필요</span>
+                    </div>
+                    
+                    <form id="booking-form" class="p-5 space-y-4">
+                        <!-- 회의실 선택 -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">회의실 선택 <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="room" value="ops" class="peer sr-only" checked>
+                                    <div class="text-center py-2.5 px-3 rounded-xl border-2 border-slate-200 text-sm font-semibold text-slate-600 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 transition-all">
+                                        작전회의실
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="room" value="main" class="peer sr-only">
+                                    <div class="text-center py-2.5 px-3 rounded-xl border-2 border-slate-200 text-sm font-semibold text-slate-600 peer-checked:border-red-600 peer-checked:bg-red-50 peer-checked:text-red-700 transition-all">
+                                        대회의실
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 사용 날짜 -->
+                        <div>
+                            <label for="booking-date" class="block text-xs font-semibold text-slate-600 mb-1.5">사용 날짜 <span class="text-red-500">*</span></label>
+                            <input type="date" id="booking-date" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800 focus:border-transparent bg-slate-50">
+                        </div>
+
+                        <!-- 시작/종료 시간 -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="start-time" class="block text-xs font-semibold text-slate-600 mb-1.5">시작 시간 <span class="text-red-500">*</span></label>
+                                <select id="start-time" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50"></select>
+                            </div>
+                            <div>
+                                <label for="end-time" class="block text-xs font-semibold text-slate-600 mb-1.5">종료 시간 <span class="text-red-500">*</span></label>
+                                <select id="end-time" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50"></select>
+                            </div>
+                        </div>
+
+                        <!-- 신청 부서 -->
+                        <div>
+                            <label for="department" class="block text-xs font-semibold text-slate-600 mb-1.5">신청 부서 <span class="text-red-500">*</span></label>
+                            <select id="department" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50">
+                                <option value="소방행정과">소방행정과</option>
+                                <option value="예방안전과">예방안전과</option>
+                                <option value="대응구조과">대응구조과</option>
+                                <option value="현장지휘단">현장지휘단</option>
+                                <option value="119안전센터">119안전센터</option>
+                                <option value="119구조대">119구조대</option>
+                                <option value="기타">기타 (유관기관 등)</option>
+                            </select>
+                        </div>
+
+                        <!-- 신청자 성명 및 직급 -->
+                        <div>
+                            <label for="applicant" class="block text-xs font-semibold text-slate-600 mb-1.5">신청자 (직급/성명) <span class="text-red-500">*</span></label>
+                            <input type="text" id="applicant" placeholder="예: 소방교 홍길동" required maxlength="20"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50">
+                        </div>
+
+                        <!-- 사용 목적 -->
+                        <div>
+                            <label for="purpose" class="block text-xs font-semibold text-slate-600 mb-1.5">사용 목적 <span class="text-red-500">*</span></label>
+                            <input type="text" id="purpose" placeholder="예: 주간업무회의, 직원 교육, 유관기관 협의" required maxlength="50"
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50">
+                        </div>
+
+                        <!-- 취소용 비밀번호 -->
+                        <div>
+                            <label for="pin" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                취소용 비밀번호 (숫자 4자리) <span class="text-red-500">*</span>
+                            </label>
+                            <input type="password" id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="숫자 4자리 입력 (예: 1234)" required
+                                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50">
+                            <p class="text-[11px] text-slate-400 mt-1">* 예약 취소 시 본인 확인용으로 사용됩니다.</p>
+                        </div>
+
+                        <!-- 신청 버튼 -->
+                        <button type="submit" id="submit-btn"
+                            class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mt-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            <span>예약 신청하기</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 우측: 예약 현황 (PC: 8컬럼) -->
+            <section class="lg:col-span-8 space-y-5">
+                
+                <!-- 상단 컨트롤 바: 날짜 이동 및 회의실 필터 -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <!-- 날짜 네비게이션 -->
+                    <div class="flex items-center justify-between sm:justify-start gap-2">
+                        <button type="button" id="prev-day-btn" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="이전 날">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <input type="date" id="view-date"
+                            class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-800 bg-slate-50">
+                        <button type="button" id="next-day-btn" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="다음 날">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                        <button type="button" id="today-btn" class="ml-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors">
+                            오늘
+                        </button>
+                    </div>
+
+                    <!-- 회의실 필터 탭 -->
+                    <div class="flex bg-slate-100 p-1 rounded-xl self-stretch sm:self-auto">
+                        <button type="button" data-filter="all" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">
+                            전체
+                        </button>
+                        <button type="button" data-filter="ops" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-blue-700">
+                            작전회의실
+                        </button>
+                        <button type="button" data-filter="main" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-red-700">
+                            대회의실
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 날짜별 타임라인 / 시간표 뷰 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-slate-500"></i>
+                            시간대별 예약 현황 <span id="timeline-date-label" class="text-blue-600 font-extrabold"></span>
+                        </h2>
+                        <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span> 작전</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> 대회의실</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-100 border border-slate-300"></span> 가능</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 overflow-x-auto">
+                        <div id="timeline-container" class="min-w-[640px] space-y-4">
+                            <!-- JS로 동적 렌더링 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 예약 목록 뷰 (카드 리스트) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="list" class="w-4 h-4 text-slate-500"></i>
+                            상세 예약 목록
+                            <span id="booking-count-badge" class="ml-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">0건</span>
+                        </h2>
+                        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                            <input type="checkbox" id="show-upcoming-toggle" class="rounded border-slate-300 text-slate-900 focus:ring-slate-800">
+                            <span>다가오는 전체 일정 보기</span>
+                        </label>
+                    </div>
+
+                    <div id="booking-list" class="p-4 space-y-3">
+                        <!-- JS로 동적 렌더링 -->
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- 예약 취소 (PIN 확인) 모달 -->
+    <div id="cancel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+            <div class="bg-red-600 px-5 py-4 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                    예약 취소 확인
+                </h3>
+                <button type="button" id="close-cancel-modal" class="text-white/80 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div id="cancel-target-info" class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 border border-slate-200 space-y-1">
+                    <!-- 대상 예약 정보 표시 -->
+                </div>
+                <div>
+                    <label for="cancel-pin-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        신청 시 입력한 취소용 비밀번호 (4자리)
+                    </label>
+                    <input type="password" id="cancel-pin-input" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-center text-lg tracking-widest font-bold focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <p id="cancel-error-msg" class="text-xs text-red-600 font-medium mt-1.5 hidden"></p>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" id="cancel-modal-dismiss" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-600 hover:bg-slate-50">
+                        닫기
+                    </button>
+                    <button type="button" id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-bold text-white shadow-sm">
+                        예약 취소
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림 토스트 (alert 대체) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Firebase SDK (Module) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. 전역 변수 및 설정
+        // ==========================================
+        const ROOM_INFO = {
+            ops: {
+                name: '작전회의실',
+                badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+                barClass: 'bg-blue-600 text-white hover:bg-blue-700',
+                dotClass: 'bg-blue-600'
+            },
+            main: {
+                name: '대회의실',
+                badgeClass: 'bg-red-100 text-red-800 border-red-200',
+                barClass: 'bg-red-600 text-white hover:bg-red-700',
+                dotClass: 'bg-red-600'
+            }
+        };
+
+        const START_HOUR = 8;  // 08:00
+        const END_HOUR = 22;   // 22:00
+
+        let app, db, auth;
+        let currentUser = null;
+        let allBookings = [];
+        let currentFilter = 'all';
+        let pendingCancelBooking = null;
+
+        // 오늘 날짜 구하기 (YYYY-MM-DD, 로컬 시간 기준)
+        function getTodayStr() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        const todayStr = getTodayStr();
+
+        // 날짜 포맷팅 (예: 2026년 12월 31일 (목))
+        function formatKoreanDate(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            return `${y}년 ${m}월 ${d}일 (${days[dateObj.getDay()]})`;
+        }
+
+        // 시간 문자열(HH:MM)을 분(minute) 단위 정수로 변환
+        function timeToMinutes(t) {
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        // 토스트 메시지 표시 (alert 대체)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // 2. UI 초기화 (시간 드롭다운, 날짜 기본값)
+        // ==========================================
+        function initUI() {
+            document.getElementById('header-today-date').textContent = `오늘: ${formatKoreanDate(todayStr)}`;
+            document.getElementById('booking-date').value = todayStr;
+            document.getElementById('view-date').value = todayStr;
+
+            // 08:00 ~ 22:00 30분 단위 옵션 생성
+            const startSelect = document.getElementById('start-time');
+            const endSelect = document.getElementById('end-time');
+            startSelect.innerHTML = '';
+            endSelect.innerHTML = '';
+
+            for (let h = START_HOUR; h <= END_HOUR; h++) {
+                for (let m = 0; m < 60; m += 30) {
+                    if (h === END_HOUR && m === 30) continue;
+                    const hh = String(h).padStart(2, '0');
+                    const mm = String(m).padStart(2, '0');
+                    const val = `${hh}:${mm}`;
+
+                    if (h < END_HOUR) {
+                        const opt1 = document.createElement('option');
+                        opt1.value = val;
+                        opt1.textContent = val;
+                        if (val === '09:00') opt1.selected = true;
+                        startSelect.appendChild(opt1);
+                    }
+                    if (!(h === START_HOUR && m === 0)) {
+                        const opt2 = document.createElement('option');
+                        opt2.value = val;
+                        opt2.textContent = val;
+                        if (val === '10:00') opt2.selected = true;
+                        endSelect.appendChild(opt2);
+                    }
+                }
+            }
+
+            lucide.createIcons();
+            renderAll();
+        }
+
+        // ==========================================
+        // 3. Firebase 초기화 및 실시간 동기화
+        // ==========================================
+        async function initFirebase() {
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fire-station-rooms';
+                const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+                if (!firebaseConfig) {
+                    throw new Error('Firebase 설정 정보가 없습니다.');
+                }
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // RULE 3: Auth 우선 실행 (커스텀 토큰 우선, 없으면 익명 로그인)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                // 동기화 배지 업데이트
+                updateSyncBadge(true, '실시간 동기화 중');
+
+                // RULE 1: 엄격한 공용 데이터 경로 사용
+                const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'room_bookings');
+
+                // RULE 2: 복합 쿼리 없이 전체 조회 후 JS에서 필터/정렬
+                onSnapshot(
+                    bookingsCol,
+                    (snapshot) => {
+                        allBookings = snapshot.docs.map(d => ({
+                            id: d.id,
+                            ...d.data()
+                        }));
+                        // 날짜 및 시작시간 오름차순 정렬
+                        allBookings.sort((a, b) => {
+                            if (a.date !== b.date) return a.date.localeCompare(b.date);
+                            return a.startTime.localeCompare(b.startTime);
+                        });
+                        renderAll();
+                    },
+                    (error) => {
+                        console.error('실시간 데이터 구독 오류:', error);
+                        updateSyncBadge(false, '연결 오류 발생');
+                        showToast('데이터를 불러오는 중 오류가 발생했습니다.', 'error');
+                    }
+                );
+
+            } catch (err) {
+                console.error('Firebase 초기화 실패:', err);
+                updateSyncBadge(false, '오프라인 모드');
+                showToast('실시간 서버 연결에 실패했습니다.', 'error');
+            }
+        }
+
+        function updateSyncBadge(isOnline, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-text');
+            label.textContent = text;
+            dot.className = isOnline
+                ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+                : 'w-2 h-2 rounded-full bg-red-400';
+        }
+
+        // ==========================================
+        // 4. 화면 렌더링 (타임라인 & 목록)
+        // ==========================================
+        function renderAll() {
+            const viewDate = document.getElementById('view-date').value || todayStr;
+            document.getElementById('timeline-date-label').textContent = `(${formatKoreanDate(viewDate)})`;
+            renderTimeline(viewDate);
+            renderBookingList(viewDate);
+        }
+
+        function renderTimeline(viewDate) {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+
+            const roomsToShow = currentFilter === 'all' ? ['ops', 'main'] : [currentFilter];
+            const totalMinutes = (END_HOUR - START_HOUR) * 60;
+
+            // 시간 축 헤더 (08시 ~ 22시)
+            const axisRow = document.createElement('div');
+            axisRow.className = 'flex items-center mb-1';
+            axisRow.innerHTML = `<div class="w-24 shrink-0 text-xs font-bold text-slate-400">회의실</div>`;
+            const axisTrack = document.createElement('div');
+            axisTrack.className = 'flex-1 relative h-5';
+            for (let h = START_HOUR; h <= END_HOUR; h += 2) {
+                const leftPct = ((h - START_HOUR) * 60 / totalMinutes) * 100;
+                const tick = document.createElement('span');
+                tick.className = 'absolute text-[10px] font-medium text-slate-400 -translate-x-1/2';
+                tick.style.left = `${leftPct}%`;
+                tick.textContent = `${String(h).padStart(2, '0')}시`;
+                axisTrack.appendChild(tick);
+            }
+            axisRow.appendChild(axisTrack);
+            container.appendChild(axisRow);
+
+            // 각 회의실 트랙 생성
+            roomsToShow.forEach(roomKey => {
+                const info = ROOM_INFO[roomKey];
+                const dayBookings = allBookings.filter(b => b.date === viewDate && b.room === roomKey);
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2';
+
+                const label = document.createElement('div');
+                label.className = 'w-22 shrink-0 flex items-center gap-1.5 pr-2';
+                label.style.width = '6rem';
+                label.innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full ${info.dotClass} shrink-0"></span>
+                    <span class="text-xs font-bold text-slate-700 truncate">${info.name}</span>
+                `;
+
+                const track = document.createElement('div');
+                track.className = 'flex-1 relative h-12 bg-slate-100 rounded-xl border border-slate-200 overflow-hidden';
+
+                // 2시간 단위 배경 그리드선
+                for (let h = START_HOUR + 2; h < END_HOUR; h += 2) {
+                    const leftPct = ((h - START_HOUR) * 60 / totalMinutes) * 100;
+                    const line = document.createElement('div');
+                    line.className = 'absolute top-0 bottom-0 border-l border-slate-200/80';
+                    line.style.left = `${leftPct}%`;
+                    track.appendChild(line);
+                }
+
+                // 예약 블록 렌더링
+                dayBookings.forEach(b => {
+                    const sMin = Math.max(START_HOUR * 60, timeToMinutes(b.startTime));
+                    const eMin = Math.min(END_HOUR * 60, timeToMinutes(b.endTime));
+                    if (eMin <= sMin) return;
+
+                    const leftPct = ((sMin - START_HOUR * 60) / totalMinutes) * 100;
+                    const widthPct = ((eMin - sMin) / totalMinutes) * 100;
+
+                    const block = document.createElement('div');
+                    block.className = `absolute top-1 bottom-1 rounded-lg px-1.5 flex flex-col justify-center cursor-pointer shadow-sm transition-all overflow-hidden ${info.barClass}`;
+                    block.style.left = `${leftPct}%`;
+                    block.style.width = `calc(${widthPct}% - 2px)`;
+                    block.title = `[${info.name}] ${b.startTime}~${b.endTime}\n${b.department} ${b.applicant}\n목적: ${b.purpose}`;
+                    block.innerHTML = `
+                        <span class="text-[10px] font-bold leading-tight truncate">${b.department}</span>
+                        <span class="text-[9px] opacity-90 leading-tight truncate">${b.startTime}-${b.endTime}</span>
+                    `;
+                    block.addEventListener('click', () => openCancelModal(b));
+                    track.appendChild(block);
+                });
+
+                row.appendChild(label);
+                row.appendChild(track);
+                container.appendChild(row);
+            });
+        }
+
+        function renderBookingList(viewDate) {
+            const listEl = document.getElementById('booking-list');
+            const showUpcoming = document.getElementById('show-upcoming-toggle').checked;
+            listEl.innerHTML = '';
+
+            let filtered = allBookings.filter(b => {
+                if (currentFilter !== 'all' && b.room !== currentFilter) return false;
+                if (showUpcoming) {
+                    return b.date >= todayStr;
+                }
+                return b.date === viewDate;
+            });
+
+            document.getElementById('booking-count-badge').textContent = `${filtered.length}건`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 text-slate-400">
+                        <i data-lucide="calendar-x" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                        <p class="text-sm font-medium">${showUpcoming ? '다가오는 예약 일정이 없습니다.' : '선택한 날짜에 예약된 내역이 없습니다.'}</p>
+                        <p class="text-xs mt-1">좌측 신청 폼에서 간편하게 예약하세요.</p>
+                    </div>
+                `;
+                lucide.createIcons({ root: listEl });
+                return;
+            }
+
+            filtered.forEach(b => {
+                const info = ROOM_INFO[b.room] || ROOM_INFO.ops;
+                const card = document.createElement('div');
+                card.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-sm transition-all';
+
+                card.innerHTML = `
+                    <div class="space-y-1.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${info.badgeClass}">
+                                ${info.name}
+                            </span>
+                            ${showUpcoming ? `<span class="text-xs font-bold text-slate-500">${b.date}</span>` : ''}
+                            <span class="text-sm font-extrabold text-slate-900 flex items-center gap-1">
+                                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                                ${b.startTime} ~ ${b.endTime}
+                            </span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(b.purpose)}</p>
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                            <span class="flex items-center gap-1"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> ${escapeHtml(b.department)}</span>
+                            <span class="flex items-center gap-1"><i data-lucide="user" class="w-3.5 h-3.5"></i> ${escapeHtml(b.applicant)}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="cancel-btn self-end sm:self-center shrink-0 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        예약 취소
+                    </button>
+                `;
+
+                card.querySelector('.cancel-btn').addEventListener('click', () => openCancelModal(b));
+                listEl.appendChild(card);
+            });
+
+            lucide.createIcons({ root: listEl });
+        }
+
+        // XSS 방지용 이스케이프
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ==========================================
+        // 5. 예약 신청 처리 (중복 체크 포함)
+        // ==========================================
+        document.getElementById('booking-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!currentUser) {
+                showToast('서버 연결을 기다리는 중입니다. 잠시 후 다시 시도해주세요.', 'error');
+                return;
+            }
+
+            const room = document.querySelector('input[name="room"]:checked').value;
+            const date = document.getElementById('booking-date').value;
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            const department = document.getElementById('department').value;
+            const applicant = document.getElementById('applicant').value.trim();
+            const purpose = document.getElementById('purpose').value.trim();
+            const pin = document.getElementById('pin').value.trim();
+
+            const startMin = timeToMinutes(startTime);
+            const endMin = timeToMinutes(endTime);
+
+            // 시간 유효성 검사
+            if (endMin <= startMin) {
+                showToast('종료 시간은 시작 시간보다 늦어야 합니다.', 'error');
+                return;
+            }
+
+            // PIN 4자리 숫자 검사
+            if (!/^\d{4}$/.test(pin)) {
+                showToast('취소용 비밀번호는 숫자 4자리로 입력해주세요.', 'error');
+                return;
+            }
+
+            // 중복 예약 체크 로직
+            const conflict = allBookings.find(b => {
+                if (b.room !== room || b.date !== date) return false;
+                const bStart = timeToMinutes(b.startTime);
+                const bEnd = timeToMinutes(b.endTime);
+                return startMin < bEnd && endMin > bStart;
+            });
+
+            if (conflict) {
+                showToast(`이미 예약된 시간과 겹칩니다! (${conflict.startTime}~${conflict.endTime} / ${conflict.department})`, 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
+
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fire-station-rooms';
+                const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'room_bookings');
+
+                await addDoc(bookingsCol, {
+                    room,
+                    date,
+                    startTime,
+                    endTime,
+                    department,
+                    applicant,
+                    purpose,
+                    pin,
+                    createdAt: serverTimestamp()
+                });
+
+                showToast(`[${ROOM_INFO[room].name}] 예약이 완료되었습니다.`, 'success');
+
+                // 조회 날짜를 방금 예약한 날짜로 이동
+                document.getElementById('view-date').value = date;
+                // 폼 일부 초기화
+                document.getElementById('purpose').value = '';
+                document.getElementById('pin').value = '';
+                renderAll();
+
+            } catch (err) {
+                console.error('예약 저장 실패:', err);
+                showToast('예약 저장 중 오류가 발생했습니다.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70');
+            }
+        });
+
+        // ==========================================
+        // 6. 예약 취소 모달 (PIN 확인)
+        // ==========================================
+        function openCancelModal(booking) {
+            pendingCancelBooking = booking;
+            const info = ROOM_INFO[booking.room] || ROOM_INFO.ops;
+            document.getElementById('cancel-target-info').innerHTML = `
+                <div class="font-bold text-slate-900">[${info.name}] ${booking.date} ${booking.startTime} ~ ${booking.endTime}</div>
+                <div>목적: ${escapeHtml(booking.purpose)}</div>
+                <div>신청자: ${escapeHtml(booking.department)} ${escapeHtml(booking.applicant)}</div>
+            `;
+            document.getElementById('cancel-pin-input').value = '';
+            document.getElementById('cancel-error-msg').classList.add('hidden');
+            const modal = document.getElementById('cancel-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('cancel-pin-input').focus(), 100);
+        }
+
+        function closeCancelModal() {
+            pendingCancelBooking = null;
+            const modal = document.getElementById('cancel-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('close-cancel-modal').addEventListener('click', closeCancelModal);
+        document.getElementById('cancel-modal-dismiss').addEventListener('click', closeCancelModal);
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', async () => {
+            if (!pendingCancelBooking || !currentUser) return;
+            const inputPin = document.getElementById('cancel-pin-input').value.trim();
+            const errorMsg = document.getElementById('cancel-error-msg');
+
+            if (inputPin !== pendingCancelBooking.pin) {
+                errorMsg.textContent = '비밀번호가 일치하지 않습니다.';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fire-station-rooms';
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'room_bookings', pendingCancelBooking.id));
+                closeCancelModal();
+                showToast('예약이 정상적으로 취소되었습니다.', 'info');
+            } catch (err) {
+                console.error('예약 삭제 실패:', err);
+                errorMsg.textContent = '삭제 처리 중 오류가 발생했습니다.';
+                errorMsg.classList.remove('hidden');
+            }
+        });
+
+        // ==========================================
+        // 7. 날짜 이동 및 필터 이벤트
+        // ==========================================
+        function shiftViewDate(days) {
+            const input = document.getElementById('view-date');
+            const [y, m, d] = (input.value || todayStr).split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d + days);
+            const offset = dateObj.getTimezoneOffset() * 60000;
+            input.value = new Date(dateObj.getTime() - offset).toISOString().split('T')[0];
+            renderAll();
+        }
+
+        document.getElementById('prev-day-btn').addEventListener('click', () => shiftViewDate(-1));
+        document.getElementById('next-day-btn').addEventListener('click', () => shiftViewDate(1));
+        document.getElementById('today-btn').addEventListener('click', () => {
+            document.getElementById('view-date').value = todayStr;
+            renderAll();
+        });
+        document.getElementById('view-date').addEventListener('change', renderAll);
+        document.getElementById('show-upcoming-toggle').addEventListener('change', renderAll);
+
+        document.querySelectorAll('.filter-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentFilter = btn.dataset.filter;
+                document.querySelectorAll('.filter-tab').forEach(t => {
+                    t.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                    t.classList.add('text-slate-500');
+                });
+                btn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                btn.classList.remove('text-slate-500');
+                renderAll();
+            });
+        });
+
+        // 실행
+        initUI();
+        initFirebase();
+    </script>
+</body>
+</html>
