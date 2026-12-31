@@ -6,7 +6,7 @@
     <title>소방서 회의실 사용신청</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts (Pretendard / Noto Sans KR) -->
+    <!-- Google Fonts (Noto Sans KR) -->
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,7 +15,6 @@
             font-family: 'Noto Sans KR', sans-serif;
             background-color: #f1f5f9;
         }
-        /* 스크롤바 커스텀 */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -61,7 +60,7 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
-            <!-- 좌측: 예약 신청 폼 (PC: 4컬럼, 모바일: 상단) -->
+            <!-- 좌측: 예약 신청 폼 -->
             <section class="lg:col-span-4 space-y-6">
                 <!-- 회의실 기본 정보 요약 카드 -->
                 <div class="grid grid-cols-2 gap-3">
@@ -188,12 +187,11 @@
                 </div>
             </section>
 
-            <!-- 우측: 예약 현황 (PC: 8컬럼) -->
+            <!-- 우측: 예약 현황 -->
             <section class="lg:col-span-8 space-y-5">
                 
-                <!-- 상단 컨트롤 바: 날짜 이동 및 회의실 필터 -->
+                <!-- 상단 컨트롤 바 -->
                 <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <!-- 날짜 네비게이션 -->
                     <div class="flex items-center justify-between sm:justify-start gap-2">
                         <button type="button" id="prev-day-btn" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors" title="이전 날">
                             <i data-lucide="chevron-left" class="w-5 h-5"></i>
@@ -208,7 +206,6 @@
                         </button>
                     </div>
 
-                    <!-- 회의실 필터 탭 -->
                     <div class="flex bg-slate-100 p-1 rounded-xl self-stretch sm:self-auto">
                         <button type="button" data-filter="all" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">
                             전체
@@ -222,7 +219,7 @@
                     </div>
                 </div>
 
-                <!-- 날짜별 타임라인 / 시간표 뷰 -->
+                <!-- 타임라인 뷰 -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -237,13 +234,11 @@
                     </div>
 
                     <div class="p-4 overflow-x-auto">
-                        <div id="timeline-container" class="min-w-[640px] space-y-4">
-                            <!-- JS로 동적 렌더링 -->
-                        </div>
+                        <div id="timeline-container" class="min-w-[640px] space-y-4"></div>
                     </div>
                 </div>
 
-                <!-- 예약 목록 뷰 (카드 리스트) -->
+                <!-- 예약 목록 뷰 -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
                         <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
@@ -257,9 +252,7 @@
                         </label>
                     </div>
 
-                    <div id="booking-list" class="p-4 space-y-3">
-                        <!-- JS로 동적 렌더링 -->
-                    </div>
+                    <div id="booking-list" class="p-4 space-y-3"></div>
                 </div>
 
             </section>
@@ -268,7 +261,7 @@
 
     <!-- 예약 취소 (PIN 확인) 모달 -->
     <div id="cancel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden">
             <div class="bg-red-600 px-5 py-4 text-white flex items-center justify-between">
                 <h3 class="font-bold text-base flex items-center gap-2">
                     <i data-lucide="trash-2" class="w-5 h-5"></i>
@@ -279,9 +272,7 @@
                 </button>
             </div>
             <div class="p-5 space-y-4">
-                <div id="cancel-target-info" class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 border border-slate-200 space-y-1">
-                    <!-- 대상 예약 정보 표시 -->
-                </div>
+                <div id="cancel-target-info" class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 border border-slate-200 space-y-1"></div>
                 <div>
                     <label for="cancel-pin-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
                         신청 시 입력한 취소용 비밀번호 (4자리)
@@ -302,13 +293,13 @@
         </div>
     </div>
 
-    <!-- 알림 토스트 (alert 대체) -->
+    <!-- 알림 토스트 -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
     <!-- Firebase SDK (Module) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
@@ -329,8 +320,19 @@
             }
         };
 
-        const START_HOUR = 8;  // 08:00
-        const END_HOUR = 22;   // 22:00
+        const START_HOUR = 8;
+        const END_HOUR = 22;
+
+        // 본인 Firebase 프로젝트 설정
+        const firebaseConfig = {
+            apiKey: "AIzaSyCtq4IMHOrpsF1Vv-bhyr6wjTaZi697cdo",
+            authDomain: "meeting-room-b3aa6.firebaseapp.com",
+            databaseURL: "https://meeting-room-b3aa6-default-rtdb.firebaseio.com",
+            projectId: "meeting-room-b3aa6",
+            storageBucket: "meeting-room-b3aa6.firebasestorage.app",
+            messagingSenderId: "890865192225",
+            appId: "1:890865192225:web:27fef1293a7d50118d4260"
+        };
 
         let app, db, auth;
         let currentUser = null;
@@ -338,7 +340,6 @@
         let currentFilter = 'all';
         let pendingCancelBooking = null;
 
-        // 오늘 날짜 구하기 (YYYY-MM-DD, 로컬 시간 기준)
         function getTodayStr() {
             const now = new Date();
             const offset = now.getTimezoneOffset() * 60000;
@@ -347,7 +348,6 @@
 
         const todayStr = getTodayStr();
 
-        // 날짜 포맷팅 (예: 2026년 12월 31일 (목))
         function formatKoreanDate(dateStr) {
             if (!dateStr) return '';
             const [y, m, d] = dateStr.split('-').map(Number);
@@ -356,13 +356,11 @@
             return `${y}년 ${m}월 ${d}일 (${days[dateObj.getDay()]})`;
         }
 
-        // 시간 문자열(HH:MM)을 분(minute) 단위 정수로 변환
         function timeToMinutes(t) {
             const [h, m] = t.split(':').map(Number);
             return h * 60 + m;
         }
 
-        // 토스트 메시지 표시 (alert 대체)
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -392,14 +390,13 @@
         }
 
         // ==========================================
-        // 2. UI 초기화 (시간 드롭다운, 날짜 기본값)
+        // 2. UI 초기화
         // ==========================================
         function initUI() {
             document.getElementById('header-today-date').textContent = `오늘: ${formatKoreanDate(todayStr)}`;
             document.getElementById('booking-date').value = todayStr;
             document.getElementById('view-date').value = todayStr;
 
-            // 08:00 ~ 22:00 30분 단위 옵션 생성
             const startSelect = document.getElementById('start-time');
             const endSelect = document.getElementById('end-time');
             startSelect.innerHTML = '';
@@ -438,33 +435,17 @@
         // ==========================================
         async function initFirebase() {
             try {
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fire-station-rooms';
-                const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-                if (!firebaseConfig) {
-                    throw new Error('Firebase 설정 정보가 없습니다.');
-                }
-
                 app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
 
-                // RULE 3: Auth 우선 실행 (커스텀 토큰 우선, 없으면 익명 로그인)
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
+                const cred = await signInAnonymously(auth);
+                currentUser = cred.user;
 
-                // 동기화 배지 업데이트
                 updateSyncBadge(true, '실시간 동기화 중');
 
-                // RULE 1: 엄격한 공용 데이터 경로 사용
-                const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'room_bookings');
+                const bookingsCol = collection(db, 'room_bookings');
 
-                // RULE 2: 복합 쿼리 없이 전체 조회 후 JS에서 필터/정렬
                 onSnapshot(
                     bookingsCol,
                     (snapshot) => {
@@ -472,7 +453,6 @@
                             id: d.id,
                             ...d.data()
                         }));
-                        // 날짜 및 시작시간 오름차순 정렬
                         allBookings.sort((a, b) => {
                             if (a.date !== b.date) return a.date.localeCompare(b.date);
                             return a.startTime.localeCompare(b.startTime);
@@ -503,7 +483,7 @@
         }
 
         // ==========================================
-        // 4. 화면 렌더링 (타임라인 & 목록)
+        // 4. 화면 렌더링
         // ==========================================
         function renderAll() {
             const viewDate = document.getElementById('view-date').value || todayStr;
@@ -519,7 +499,6 @@
             const roomsToShow = currentFilter === 'all' ? ['ops', 'main'] : [currentFilter];
             const totalMinutes = (END_HOUR - START_HOUR) * 60;
 
-            // 시간 축 헤더 (08시 ~ 22시)
             const axisRow = document.createElement('div');
             axisRow.className = 'flex items-center mb-1';
             axisRow.innerHTML = `<div class="w-24 shrink-0 text-xs font-bold text-slate-400">회의실</div>`;
@@ -536,7 +515,6 @@
             axisRow.appendChild(axisTrack);
             container.appendChild(axisRow);
 
-            // 각 회의실 트랙 생성
             roomsToShow.forEach(roomKey => {
                 const info = ROOM_INFO[roomKey];
                 const dayBookings = allBookings.filter(b => b.date === viewDate && b.room === roomKey);
@@ -545,7 +523,7 @@
                 row.className = 'flex items-center gap-2';
 
                 const label = document.createElement('div');
-                label.className = 'w-22 shrink-0 flex items-center gap-1.5 pr-2';
+                label.className = 'shrink-0 flex items-center gap-1.5 pr-2';
                 label.style.width = '6rem';
                 label.innerHTML = `
                     <span class="w-2.5 h-2.5 rounded-full ${info.dotClass} shrink-0"></span>
@@ -555,7 +533,6 @@
                 const track = document.createElement('div');
                 track.className = 'flex-1 relative h-12 bg-slate-100 rounded-xl border border-slate-200 overflow-hidden';
 
-                // 2시간 단위 배경 그리드선
                 for (let h = START_HOUR + 2; h < END_HOUR; h += 2) {
                     const leftPct = ((h - START_HOUR) * 60 / totalMinutes) * 100;
                     const line = document.createElement('div');
@@ -564,7 +541,6 @@
                     track.appendChild(line);
                 }
 
-                // 예약 블록 렌더링
                 dayBookings.forEach(b => {
                     const sMin = Math.max(START_HOUR * 60, timeToMinutes(b.startTime));
                     const eMin = Math.min(END_HOUR * 60, timeToMinutes(b.endTime));
@@ -579,7 +555,7 @@
                     block.style.width = `calc(${widthPct}% - 2px)`;
                     block.title = `[${info.name}] ${b.startTime}~${b.endTime}\n${b.department} ${b.applicant}\n목적: ${b.purpose}`;
                     block.innerHTML = `
-                        <span class="text-[10px] font-bold leading-tight truncate">${b.department}</span>
+                        <span class="text-[10px] font-bold leading-tight truncate">${escapeHtml(b.department)}</span>
                         <span class="text-[9px] opacity-90 leading-tight truncate">${b.startTime}-${b.endTime}</span>
                     `;
                     block.addEventListener('click', () => openCancelModal(b));
@@ -655,7 +631,6 @@
             lucide.createIcons({ root: listEl });
         }
 
-        // XSS 방지용 이스케이프
         function escapeHtml(str) {
             if (!str) return '';
             return String(str)
@@ -666,7 +641,7 @@
         }
 
         // ==========================================
-        // 5. 예약 신청 처리 (중복 체크 포함)
+        // 5. 예약 신청 처리
         // ==========================================
         document.getElementById('booking-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -688,19 +663,16 @@
             const startMin = timeToMinutes(startTime);
             const endMin = timeToMinutes(endTime);
 
-            // 시간 유효성 검사
             if (endMin <= startMin) {
                 showToast('종료 시간은 시작 시간보다 늦어야 합니다.', 'error');
                 return;
             }
 
-            // PIN 4자리 숫자 검사
             if (!/^\d{4}$/.test(pin)) {
                 showToast('취소용 비밀번호는 숫자 4자리로 입력해주세요.', 'error');
                 return;
             }
 
-            // 중복 예약 체크 로직
             const conflict = allBookings.find(b => {
                 if (b.room !== room || b.date !== date) return false;
                 const bStart = timeToMinutes(b.startTime);
@@ -718,9 +690,7 @@
             submitBtn.classList.add('opacity-70');
 
             try {
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fire-station-rooms';
-                const bookingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'room_bookings');
-
+                const bookingsCol = collection(db, 'room_bookings');
                 await addDoc(bookingsCol, {
                     room,
                     date,
@@ -735,9 +705,7 @@
 
                 showToast(`[${ROOM_INFO[room].name}] 예약이 완료되었습니다.`, 'success');
 
-                // 조회 날짜를 방금 예약한 날짜로 이동
                 document.getElementById('view-date').value = date;
-                // 폼 일부 초기화
                 document.getElementById('purpose').value = '';
                 document.getElementById('pin').value = '';
                 renderAll();
@@ -752,7 +720,7 @@
         });
 
         // ==========================================
-        // 6. 예약 취소 모달 (PIN 확인)
+        // 6. 예약 취소 모달
         // ==========================================
         function openCancelModal(booking) {
             pendingCancelBooking = booking;
@@ -792,8 +760,7 @@
             }
 
             try {
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fire-station-rooms';
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'room_bookings', pendingCancelBooking.id));
+                await deleteDoc(doc(db, 'room_bookings', pendingCancelBooking.id));
                 closeCancelModal();
                 showToast('예약이 정상적으로 취소되었습니다.', 'info');
             } catch (err) {
@@ -837,7 +804,6 @@
             });
         });
 
-        // 실행
         initUI();
         initFirebase();
     </script>
